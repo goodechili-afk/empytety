@@ -1,0 +1,6 @@
+{
+  "name": "EMPTETY",
+  "description": "A high-fidelity full-stack task commission and NFT reward ledger platform with 3-level referrals, VIP tiers, dynamic double-entry wallet accounting, and Telebirr / Ethiopian bank mock integrations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
