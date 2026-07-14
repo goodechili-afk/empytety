@@ -56,7 +56,7 @@ interface MobileAppProps {
   withdrawals: Withdrawal[];
   notifications: SystemNotification[];
   onLogin: (phone: string) => void;
-  onRegister: (phone: string, sponsorCode: string) => void;
+  onRegister: (phone: string, fullName: string) => void;
   onLogout: () => void;
   onSubmitDeposit: (amount: number, method: PaymentMethod, ref: string) => Promise<any>;
   onSubmitWithdrawal: (amount: number, method: PaymentMethod, bankAccount: string, accountHolder: string) => Promise<any>;
@@ -88,7 +88,7 @@ export default function MobileApp({
   // Mobile UI screens: 'AUTH' | 'DASHBOARD' | 'TASKS' | 'VIP' | 'NFTS' | 'REFERRALS' | 'HISTORY' | 'DEPOSIT' | 'WITHDRAW' | 'NOTIFS'
   const [activeScreen, setActiveScreen] = useState<string>('AUTH');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [sponsorCode, setSponsorCode] = useState('');
+  const [fullName, setFullName] = useState('');
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
@@ -149,7 +149,7 @@ export default function MobileApp({
     setIsVerifying(true);
     try {
       if (isRegisterMode) {
-        await onRegister(phoneNumber, sponsorCode);
+        await onRegister(phoneNumber, fullName);
       } else {
         await onLogin(phoneNumber);
       }
@@ -199,7 +199,7 @@ export default function MobileApp({
       return;
     }
     if (wallet && wallet.availableBalance < amt) {
-      setWthError('Insufficient available ledger balance.');
+      setWthError('Insufficient available balance.');
       return;
     }
     if (!wthAccount.trim() || !wthHolder.trim()) {
@@ -225,7 +225,7 @@ export default function MobileApp({
     if (!plan) return;
 
     if (wallet && wallet.availableBalance < plan.cost) {
-      setVipError(`Insufficient ledger balance. This tier upgrade requires ${plan.cost} ETB.`);
+      setVipError(`Insufficient balance. This tier upgrade requires ${plan.cost} ETB.`);
       return;
     }
 
@@ -268,25 +268,8 @@ export default function MobileApp({
   const unreadNotifs = notifications.filter(n => !n.read).length;
 
   return (
-    <div className="relative mx-auto w-full max-w-[390px] h-[780px] bg-white border-[10px] border-slate-200 rounded-[55px] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col font-sans select-none">
+    <div className="relative mx-auto w-full max-w-2xl min-h-[85vh] bg-white border border-slate-200/80 md:rounded-3xl shadow-lg flex flex-col font-sans">
       
-      {/* Smartphone Status Bar */}
-      <div className="h-10 bg-slate-50 px-6 pt-3 flex items-center justify-between text-slate-800 shrink-0 z-40 relative border-b border-slate-100">
-        <span className="text-[11px] font-bold tracking-tight font-sans">Ethio Telecom</span>
-        
-        {/* Dynamic notch mock */}
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-4 bg-slate-100 border border-slate-200/50 rounded-full flex items-center justify-center">
-          <div className="w-3 h-3 bg-slate-200 rounded-full absolute left-4" />
-          <div className="w-12 h-1 bg-slate-300 rounded-full" />
-        </div>
-
-        <div className="flex items-center gap-1.5 text-[11px] font-bold font-mono text-slate-700">
-          <span className="text-[10px] font-sans">LTE</span>
-          <Wifi className="w-3.5 h-3.5" />
-          <Battery className="w-4 h-4 text-emerald-600 fill-emerald-600/30" />
-        </div>
-      </div>
-
       {/* Main viewport */}
       <div className="flex-1 overflow-hidden relative flex flex-col bg-[#F9FAFB]">
         
@@ -309,7 +292,7 @@ export default function MobileApp({
                     id="auth-phone-input"
                     type="tel"
                     required
-                    placeholder="e.g. 0912345678"
+                    placeholder="Enter phone number"
                     value={phoneNumber}
                     onChange={e => setPhoneNumber(e.target.value.replace(/\s+/g, ''))}
                     className="bg-white border border-slate-200 text-slate-950 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black font-mono w-full font-bold shadow-sm"
@@ -318,14 +301,15 @@ export default function MobileApp({
 
                 {isRegisterMode && (
                   <div className="space-y-1.5 animate-in slide-in-from-top-2 duration-150">
-                    <label className="text-xs text-slate-500 block font-semibold">Sponsor Referral Code (Optional)</label>
+                    <label className="text-xs text-slate-500 block font-semibold">Enter Full Name</label>
                     <input
-                      id="auth-sponsor-input"
+                      id="auth-fullname-input"
                       type="text"
-                      placeholder="e.g. ABEBE111"
-                      value={sponsorCode}
-                      onChange={e => setSponsorCode(e.target.value)}
-                      className="bg-white border border-slate-200 text-slate-950 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black font-mono w-full font-bold uppercase tracking-widest placeholder-slate-400 shadow-sm"
+                      required
+                      placeholder="Enter full name"
+                      value={fullName}
+                      onChange={e => setFullName(e.target.value)}
+                      className="bg-white border border-slate-200 text-slate-950 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black w-full font-bold shadow-sm"
                     />
                   </div>
                 )}
@@ -388,7 +372,7 @@ export default function MobileApp({
             <div className="flex items-center gap-1.5">
               <a
                 id="header-cs-btn"
-                href="https://wa.me/251924643520"
+                href="https://wa.me/14587870509"
                 target="_blank"
                 rel="noreferrer"
                 className="bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 p-2 rounded-xl text-emerald-600 relative flex items-center justify-center gap-1.5 transition-all"
@@ -463,11 +447,11 @@ export default function MobileApp({
                 </div>
                 <div className="flex gap-2">
                   <span className="font-extrabold text-emerald-700 font-mono shrink-0">3.</span>
-                  <p>Your initial 500 ETB bonus is not withdrawable. To unlock payout access and continue tasks, deposit 500 ETB to reach 1200 ETB total balance and upgrade to <span className="font-extrabold uppercase text-emerald-900">VIP 1</span>.</p>
+                  <p>Your initial 500 ETB bonus is not withdrawable. To unlock task access and continue, deposit 500 ETB to reach 1200 ETB total balance and upgrade to <span className="font-extrabold uppercase text-emerald-900">VIP 1</span>. Note that withdrawals have a minimum limit of 2000 ETB.</p>
                 </div>
                 <div className="flex gap-2">
                   <span className="font-extrabold text-emerald-700 font-mono shrink-0">4.</span>
-                  <p>As a VIP 1 partner, complete 5 high-commission tasks to scale your earnings to <span className="font-extrabold text-emerald-900">1500+ ETB</span> and request instant payouts!</p>
+                  <p>As a VIP 1 partner, continue completing daily tasks and growing your deposits to scale your balance to <span className="font-extrabold text-emerald-900">2000+ ETB</span> to authorize a withdrawal!</p>
                 </div>
               </div>
             </div>
@@ -589,7 +573,7 @@ export default function MobileApp({
             {/* Quick accounting activity */}
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
               <div className="flex justify-between items-center mb-3">
-                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">Ledger Feed</h4>
+                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">History Feed</h4>
                 <button 
                   id="dashboard-view-history-btn"
                   onClick={() => setActiveScreen('HISTORY')} 
@@ -637,7 +621,7 @@ export default function MobileApp({
             {tasks.length === 0 ? (
               <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                 <Cpu className="w-10 h-10 text-slate-400 mx-auto animate-spin mb-3" />
-                <h4 className="text-xs font-bold text-slate-800">Synchronizing tasks ledger...</h4>
+                <h4 className="text-xs font-bold text-slate-800">Synchronizing tasks...</h4>
                 <p className="text-[10px] text-slate-500 mt-1">Fetching global delivery queue cues.</p>
               </div>
             ) : (
@@ -1045,7 +1029,7 @@ export default function MobileApp({
             {/* List of transactions */}
             {transactions.length === 0 ? (
               <div className="text-center py-12 text-slate-500 text-xs bg-white rounded-2xl border border-slate-200 shadow-sm">
-                No ledger activity logged yet.
+                No history activity logged yet.
               </div>
             ) : (
               <div className="space-y-2">
@@ -1099,7 +1083,7 @@ export default function MobileApp({
             {depSuccess && (
               <div className="bg-emerald-50 border border-emerald-100 text-emerald-700 p-4 rounded-xl text-xs space-y-2 shadow-sm">
                 <p className="font-bold uppercase">Deposit submission logged!</p>
-                <p className="text-slate-600">Your transfer reference code has been securely broadcast to the ledger auditors. Please allow up to 5 minutes for approval inside the Admin Command Panel.</p>
+                <p className="text-slate-600">Your transfer reference code has been securely broadcast. Please wait a few minutes, the system will verify and approve your request immediately after confirmation.</p>
               </div>
             )}
 
@@ -1168,7 +1152,7 @@ export default function MobileApp({
                   id="deposit-amount-input"
                   type="number"
                   required
-                  placeholder="e.g. 500"
+                  placeholder="Enter recharge amount"
                   value={depAmount}
                   onChange={e => setDepAmount(e.target.value)}
                   className="bg-white border border-slate-200 text-slate-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black font-mono w-full font-bold shadow-sm"
@@ -1205,7 +1189,7 @@ export default function MobileApp({
                   id="deposit-ref-input"
                   type="text"
                   required
-                  placeholder="e.g. TXN12345678"
+                  placeholder="Enter reference number"
                   value={depReference}
                   onChange={e => setDepReference(e.target.value)}
                   className="bg-white border border-slate-200 text-slate-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black font-mono w-full font-bold uppercase tracking-widest placeholder-slate-300 shadow-sm"
@@ -1219,7 +1203,7 @@ export default function MobileApp({
                   <span className="font-bold uppercase block text-amber-950">Payment Slow?</span>
                   <p className="text-slate-600 leading-normal">If your transaction is slow to verify, contact CS directly for instant processing:</p>
                   <a
-                    href="https://wa.me/251924643520"
+                    href="https://wa.me/14587870509"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 font-bold text-emerald-700 mt-1 hover:underline"
@@ -1263,7 +1247,7 @@ export default function MobileApp({
             {wthSuccess && (
               <div className="bg-emerald-50 border border-emerald-100 text-emerald-700 p-4 rounded-xl text-xs space-y-2 shadow-sm">
                 <p className="font-bold uppercase">Withdrawal Pending!</p>
-                <p className="text-slate-600">Your available ledger balance has been lock-staged. The administrative payout department is validating branch details. Check status inside your history logs.</p>
+                <p className="text-slate-600">Your available balance has been reserved. Please wait a few minutes, the system will verify and approve your request immediately after confirmation.</p>
               </div>
             )}
 
@@ -1312,7 +1296,7 @@ export default function MobileApp({
                   id="withdraw-amount-input"
                   type="number"
                   required
-                  placeholder="e.g. 100"
+                  placeholder="Enter withdrawal amount"
                   value={wthAmount}
                   onChange={e => setWthAmount(e.target.value)}
                   className="bg-white border border-slate-200 text-slate-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black font-mono w-full font-bold shadow-sm"
@@ -1325,7 +1309,7 @@ export default function MobileApp({
                   id="withdraw-account-input"
                   type="text"
                   required
-                  placeholder="e.g. 0912345678 or Bank Account"
+                  placeholder="Enter account number"
                   value={wthAccount}
                   onChange={e => setWthAccount(e.target.value)}
                   className="bg-white border border-slate-200 text-slate-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black font-mono w-full font-bold shadow-sm"
@@ -1338,7 +1322,7 @@ export default function MobileApp({
                   id="withdraw-holder-input"
                   type="text"
                   required
-                  placeholder="e.g. Abebe Kebede"
+                  placeholder="Enter account holder name"
                   value={wthHolder}
                   onChange={e => setWthHolder(e.target.value)}
                   className="bg-white border border-slate-200 text-slate-900 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black w-full font-semibold shadow-sm"
@@ -1441,11 +1425,6 @@ export default function MobileApp({
           </div>
         )}
 
-      </div>
-
-      {/* Device Home Button Mock */}
-      <div className="h-6 bg-white flex items-center justify-center shrink-0 z-40 pb-2 border-t border-slate-100">
-        <div className="w-24 h-1 bg-slate-200 rounded-full" />
       </div>
 
     </div>

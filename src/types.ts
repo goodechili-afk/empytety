@@ -1,6 +1,7 @@
 export interface User {
   id: string;
   phone: string;
+  fullName?: string;
   referralCode: string;
   referredBy: string | null;
   vipTier: number;

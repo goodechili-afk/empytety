@@ -131,6 +131,7 @@ function loadState() {
   const u1: User = {
     id: 'u-1',
     phone: '+251911111111',
+    fullName: 'Abebe Kebede',
     referralCode: 'ABEBE111',
     referredBy: null,
     vipTier: 3,
@@ -143,6 +144,7 @@ function loadState() {
   const u2: User = {
     id: 'u-2',
     phone: '+251922222222',
+    fullName: 'Aster Alamu',
     referralCode: 'ASTER222',
     referredBy: 'ABEBE111',
     vipTier: 2,
@@ -155,6 +157,7 @@ function loadState() {
   const u3: User = {
     id: 'u-3',
     phone: '+251933333333',
+    fullName: 'Yonas Birru',
     referralCode: 'YONAS333',
     referredBy: 'ASTER222',
     vipTier: 1,
@@ -373,10 +376,14 @@ app.get('/api/health', (req, res) => {
 
 // Register User
 app.post('/api/auth/register', (req, res) => {
-  const { phone, referredByCode, deviceFingerprint } = req.body;
+  const { phone, fullName, deviceFingerprint } = req.body;
 
   if (!phone || phone.trim().length === 0) {
     return res.status(400).json({ error: 'Valid phone number is required.' });
+  }
+
+  if (!fullName || fullName.trim().length === 0) {
+    return res.status(400).json({ error: 'Full name is required.' });
   }
 
   // Check unique user
@@ -385,27 +392,20 @@ app.post('/api/auth/register', (req, res) => {
     return res.status(400).json({ error: 'Phone number already registered.' });
   }
 
-  // Generate unique referral code
-  const referralCode = `ETHIO${Math.floor(100000 + Math.random() * 900000)}`;
-
-  // Find sponsor
-  let sponsorId: string | null = null;
-  if (referredByCode) {
-    const sponsor = state.users.find(u => u.referralCode.trim().toUpperCase() === referredByCode.trim().toUpperCase());
-    if (sponsor) {
-      sponsorId = sponsor.referralCode;
-      logAudit(sponsor.id, 'REFERRAL_REGISTRATION', `Referred new user ${phone} using code ${referredByCode}`);
-    } else {
-      return res.status(400).json({ error: 'Invalid sponsor referral code.' });
-    }
+  // Generate unique referral code (e.g. 5544BH)
+  let referralCode = '';
+  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (let i = 0; i < 6; i++) {
+    referralCode += chars.charAt(Math.floor(Math.random() * chars.length));
   }
 
   const userId = `u-${Date.now()}`;
   const newUser: User = {
     id: userId,
     phone,
+    fullName: fullName.trim(),
     referralCode,
-    referredBy: sponsorId,
+    referredBy: null,
     vipTier: 0, // Free Trial
     registeredAt: new Date().toISOString(),
     deviceFingerprint: deviceFingerprint || 'unknown-browser',
@@ -435,7 +435,7 @@ app.post('/api/auth/register', (req, res) => {
   );
 
   pushNotification(userId, 'Welcome Package', 'Your account has been verified! Get started with 500 ETB welcome trading credit and complete 4 tasks daily.');
-  logAudit(userId, 'USER_REGISTERED', `Phone ${phone} verified under sponsor code ${sponsorId || 'none'}`);
+  logAudit(userId, 'USER_REGISTERED', `Phone ${phone} verified under registration.`);
   saveState();
 
   res.json({ user: newUser, wallet: newWallet });
@@ -580,8 +580,18 @@ app.post('/api/wallet/withdraw', (req, res) => {
   const wallet = state.wallets[userId];
   const wAmount = parseFloat(amount);
 
+  if (wAmount < 2000) {
+    return res.status(400).json({ error: 'Minimum withdrawal amount is 2000 ETB. Keep completing daily tasks and growing your deposits to earn more commissions!' });
+  }
+
+  // Check if they have completed tasks
+  const completedTasks = state.tasks.filter(t => t.userId === userId && t.status === 'COMPLETED');
+  if (completedTasks.length === 0) {
+    return res.status(400).json({ error: 'You must complete your daily curation tasks before requesting a withdrawal.' });
+  }
+
   if (wallet.availableBalance < wAmount) {
-    return res.status(400).json({ error: 'Insufficient available ledger balance.' });
+    return res.status(400).json({ error: 'Insufficient available History balance.' });
   }
 
   // Deduct available balance and place it into pending / lock it

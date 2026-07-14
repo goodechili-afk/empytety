@@ -68,9 +68,9 @@ export default function AdminPanel({
   onAdjustBalance,
   onToggleUserStatus,
 }: AdminPanelProps) {
-  const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'DEPOSITS' | 'WITHDRAWALS' | 'USERS' | 'LEDGER' | 'AUDIT'>('OVERVIEW');
+  const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'DEPOSITS' | 'WITHDRAWALS' | 'USERS' | 'HISTORY_LOGS' | 'AUDIT'>('OVERVIEW');
   const [userSearch, setUserSearch] = useState('');
-  const [ledgerSearch, setLedgerSearch] = useState('');
+  const [historySearch, setHistorySearch] = useState('');
 
   // Modals / Dropdowns for manual adjustments
   const [adjustingUserId, setAdjustingUserId] = useState<string | null>(null);
@@ -83,11 +83,11 @@ export default function AdminPanel({
     u.phone.includes(userSearch) || u.referralCode.toLowerCase().includes(userSearch.toLowerCase())
   );
 
-  const filteredLedger = transactions.filter(t => 
-    t.phone.includes(ledgerSearch) || 
-    t.description.toLowerCase().includes(ledgerSearch.toLowerCase()) ||
-    t.id.toLowerCase().includes(ledgerSearch.toLowerCase()) ||
-    t.type.toLowerCase().includes(ledgerSearch.toLowerCase())
+  const filteredHistory = transactions.filter(t => 
+    t.phone.includes(historySearch) || 
+    t.description.toLowerCase().includes(historySearch.toLowerCase()) ||
+    t.id.toLowerCase().includes(historySearch.toLowerCase()) ||
+    t.type.toLowerCase().includes(historySearch.toLowerCase())
   );
 
   const handleAdjustSubmit = (e: React.FormEvent) => {
@@ -108,7 +108,7 @@ export default function AdminPanel({
             <Shield className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono">Ledger Guard 4.0</span>
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono">History Guard 4.0</span>
             <h1 className="text-xl font-extrabold tracking-tight font-sans text-slate-900">Administrative Command Centre</h1>
           </div>
         </div>
@@ -127,7 +127,7 @@ export default function AdminPanel({
           { id: 'DEPOSITS', label: 'Recharge Audits', count: stats.pendingDeposits, icon: DollarSign },
           { id: 'WITHDRAWALS', label: 'Payout Requests', count: stats.pendingWithdrawals, icon: CreditCard },
           { id: 'USERS', label: 'User Directory', icon: Users },
-          { id: 'LEDGER', label: 'Double-Entry Ledger', icon: History },
+          { id: 'HISTORY_LOGS', label: 'Transaction History', icon: History },
           { id: 'AUDIT', label: 'Cybersecurity Logs', icon: FileText }
         ].map((tab) => {
           const Icon = tab.icon;
@@ -188,7 +188,7 @@ export default function AdminPanel({
 
             {/* Custom SVG Ledger Revenue Chart */}
             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-sm">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-4">Cash Flow Balance Ledger Sheet</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-4">Cash Flow Balance History Sheet</h3>
               
               <div className="h-64 flex items-end justify-between gap-6 px-4 pt-4 relative border-b border-l border-slate-200">
                 {/* Background Grid Lines */}
@@ -234,7 +234,7 @@ export default function AdminPanel({
               </div>
               <div className="flex justify-between items-center text-xs text-slate-500 mt-4">
                 <span>Total Active Deposits: {stats.totalDeposited.toLocaleString()} ETB</span>
-                <span className="text-slate-600 font-mono">Ledger Health Index: 100.00% Sync</span>
+                <span className="text-slate-600 font-mono">History Health Index: 100.00% Sync</span>
               </div>
             </div>
 
@@ -244,7 +244,7 @@ export default function AdminPanel({
               <div>
                 <p className="font-bold uppercase tracking-wider text-amber-900">Compliance Enforcement</p>
                 <p className="mt-1 text-slate-600">
-                  Every user interaction—recharges, task rewards, payouts, and VIP upgrades—triggers an un-falsifiable blockchain-style ledger entry. Direct ledger manipulation is forbidden. Please audit CBE and telebirr references carefully before approval.
+                  Every user interaction—recharges, task rewards, payouts, and VIP upgrades—triggers an un-falsifiable blockchain-style history entry. Direct history manipulation is forbidden. Please audit CBE and telebirr references carefully before approval.
                 </p>
               </div>
             </div>
@@ -437,7 +437,7 @@ export default function AdminPanel({
                     <th className="p-4">Phone Number</th>
                     <th className="p-4">Referral Code</th>
                     <th className="p-4">VIP tier</th>
-                    <th className="p-4">Available Ledger</th>
+                    <th className="p-4">Available Balance</th>
                     <th className="p-4">Total Recharged</th>
                     <th className="p-4">Total Payouts</th>
                     <th className="p-4">Security</th>
@@ -513,7 +513,7 @@ export default function AdminPanel({
                 >
                   <h3 className="text-sm font-extrabold uppercase tracking-widest text-slate-800 flex items-center gap-2 mb-4">
                     <Sliders className="w-4 h-4 text-black" />
-                    Ledger balance adjustment
+                    History balance adjustment
                   </h3>
 
                   <div className="space-y-4">
@@ -588,7 +588,7 @@ export default function AdminPanel({
                       type="submit"
                       className="flex-1 bg-black hover:bg-slate-900 text-white py-2.5 rounded-xl font-bold text-xs transition-colors"
                     >
-                      Apply ledger edit
+                      Apply history edit
                     </button>
                   </div>
                 </form>
@@ -598,21 +598,21 @@ export default function AdminPanel({
         )}
 
         {/* TAB 5: DOUBLE-ENTRY TRANSACTION LOG */}
-        {activeTab === 'LEDGER' && (
+        {activeTab === 'HISTORY_LOGS' && (
           <div className="space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">Unified Audited Ledger System</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">Unified Audited History System</h3>
               <span className="text-[10px] text-slate-500 font-mono font-bold">Immutable Double Entry History</span>
             </div>
 
             <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm shrink-0">
               <Search className="w-4 h-4 text-slate-400 shrink-0" />
               <input
-                id="ledger-search-input"
+                id="history-search-input"
                 type="text"
-                placeholder="Search by Transaction ID, sender mobile line, description, or ledger codes..."
-                value={ledgerSearch}
-                onChange={e => setLedgerSearch(e.target.value)}
+                placeholder="Search by Transaction ID, sender mobile line, description, or history codes..."
+                value={historySearch}
+                onChange={e => setHistorySearch(e.target.value)}
                 className="bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none w-full"
               />
             </div>
@@ -624,14 +624,14 @@ export default function AdminPanel({
                     <th className="p-4">Transaction Reference ID</th>
                     <th className="p-4">Timestamp</th>
                     <th className="p-4">Account Mobile</th>
-                    <th className="p-4">Ledger Type</th>
+                    <th className="p-4">History Type</th>
                     <th className="p-4">Description</th>
                     <th className="p-4 text-right">Debit / Credit</th>
                     <th className="p-4 text-right">Running Balance</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
-                  {filteredLedger.map((txn) => (
+                  {filteredHistory.map((txn) => (
                     <tr id={`transaction-row-${txn.id}`} key={txn.id} className="hover:bg-slate-50/50">
                       <td className="p-4 font-bold text-slate-900">{txn.id}</td>
                       <td className="p-4 text-slate-500">{new Date(txn.timestamp).toLocaleString()}</td>
@@ -665,7 +665,7 @@ export default function AdminPanel({
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">Operational Audit Logs</h3>
               <span className="text-[10px] text-amber-700 font-mono font-bold flex items-center gap-1">
-                <Shield className="w-3 h-3 text-amber-600" /> LedgerGuard Active
+                <Shield className="w-3 h-3 text-amber-600" /> HistoryGuard Active
               </span>
             </div>
 
@@ -686,7 +686,7 @@ export default function AdminPanel({
                       <p className="text-slate-700 font-sans text-xs">{log.details}</p>
                     </div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
-                      Actor reference ID: {log.userId}
+                      Actor: <span className="font-bold text-slate-500">{users.find(u => u.id === log.userId)?.phone || log.userId}</span>
                     </div>
                   </div>
                 ))}

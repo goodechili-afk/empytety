@@ -64,6 +64,16 @@ export default function App() {
   const [viewingDepositReceipt, setViewingDepositReceipt] = useState<Deposit | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
+  const [viewAdminPanel, setViewAdminPanel] = useState(false);
+
+  // Automatically set view mode when admin status changes
+  useEffect(() => {
+    if (isAdmin) {
+      setViewAdminPanel(true);
+    } else {
+      setViewAdminPanel(false);
+    }
+  }, [isAdmin]);
 
   // 1. Fetch user specific state
   const fetchUserState = async (userId: string) => {
@@ -203,7 +213,7 @@ export default function App() {
     }
   };
 
-  const handleRegister = async (phone: string, sponsorCode: string) => {
+  const handleRegister = async (phone: string, fullName: string) => {
     setSyncError('');
     try {
       const res = await fetch('/api/auth/register', {
@@ -211,7 +221,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           phone, 
-          referredByCode: sponsorCode,
+          fullName,
           deviceFingerprint: navigator.userAgent 
         })
       });
@@ -413,127 +423,96 @@ export default function App() {
   return (
     <div id="application-root-container" className="min-h-screen bg-[#F9FAFB] text-[#111827] flex flex-col font-sans">
       
-      {/* Top Navigation Ribbon */}
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="bg-black p-2 rounded-xl text-white shadow-sm">
-            <Cpu className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-base font-extrabold tracking-tight text-slate-900">EthioTask Sandbox Workspace</h1>
-            <p className="text-[11px] text-slate-500 font-medium">Double-Entry Financial Accounting Ledger & PWA Simulation</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            id="workspace-sync-btn"
-            onClick={syncWorkspace}
-            disabled={isSyncing}
-            className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95 shadow-sm"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'Syncing Ledger...' : 'Sync Workspace'}</span>
-          </button>
-
-          <span className="text-[10px] bg-slate-100 border border-slate-200 text-slate-600 px-2.5 py-1 rounded-full font-mono font-bold tracking-wider">
-            PORT: 3000
-          </span>
-        </div>
-      </header>
-
-      {/* Main Interactive Workplace (Conditional Grid / Centered layout) */}
-      {isAdmin ? (
-        <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-hidden bg-[#F9FAFB]">
-          {/* Left Side: Virtual Smartphone Viewport */}
-          <section className="lg:col-span-4 flex flex-col items-center justify-center bg-white border border-slate-200 rounded-3xl p-4 shrink-0 overflow-hidden relative shadow-sm">
-            <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-slate-100/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] text-slate-600">
-              <Smartphone className="w-3.5 h-3.5 text-black" />
-              <span className="font-medium">EthioTask Client View (PWA)</span>
+      {/* Admin Top Navigation Ribbon - Only shown if logged in as Admin */}
+      {isAdmin && (
+        <header className="bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between shrink-0 shadow-md font-sans">
+          <div className="flex items-center gap-3">
+            <div className="bg-emerald-600 p-2 rounded-xl text-white shadow-sm">
+              <ShieldCheck className="w-5 h-5" />
             </div>
-            <MobileApp
-              user={user}
-              wallet={wallet}
-              tasks={tasks}
-              referrals={referrals}
-              transactions={userTransactions}
-              deposits={userDeposits}
-              withdrawals={userWithdrawals}
-              notifications={notifications}
-              onLogin={handleLogin}
-              onRegister={handleRegister}
-              onLogout={handleLogout}
-              onSubmitDeposit={handleSubmitDeposit}
-              onSubmitWithdrawal={handleSubmitWithdrawal}
-              onPurchaseVip={handlePurchaseVip}
-              onTapTask={handleTapTask}
-              onReadNotification={handleReadNotification}
-              onClearNotifications={handleClearNotifications}
-            />
-          </section>
-
-          {/* Right Side: Command Administrative Desk */}
-          <section className="lg:col-span-8 flex flex-col h-full overflow-hidden">
-            <AdminPanel
-              stats={adminStats}
-              users={adminUsers}
-              wallets={adminWallets}
-              transactions={adminTransactions}
-              deposits={adminDeposits}
-              withdrawals={adminWithdrawals}
-              auditLogs={adminAuditLogs}
-              onApproveDeposit={handleApproveDeposit}
-              onRejectDeposit={handleRejectDeposit}
-              onApproveWithdrawal={handleApproveWithdrawal}
-              onRejectWithdrawal={handleRejectWithdrawal}
-              onAdjustBalance={handleAdjustBalance}
-              onToggleUserStatus={handleToggleUserStatus}
-            />
-          </section>
-        </main>
-      ) : (
-        <main className="flex-1 flex flex-col items-center justify-center p-6 bg-[#F9FAFB]">
-          {/* Centered Virtual Smartphone Viewport */}
-          <section className="w-full max-w-sm flex flex-col items-center justify-center bg-white border border-slate-200 rounded-3xl p-4 shrink-0 overflow-hidden relative shadow-md">
-            <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 bg-slate-100/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] text-slate-600">
-              <Smartphone className="w-3.5 h-3.5 text-black" />
-              <span className="font-medium">EthioTask Client View (PWA)</span>
+            <div>
+              <h1 className="text-sm font-extrabold tracking-widest text-emerald-400 uppercase">ADMIN COMMAND PANEL</h1>
+              <p className="text-[10px] text-slate-400">Manage recharges, verify payouts, and audit logs</p>
             </div>
-            <MobileApp
-              user={user}
-              wallet={wallet}
-              tasks={tasks}
-              referrals={referrals}
-              transactions={userTransactions}
-              deposits={userDeposits}
-              withdrawals={userWithdrawals}
-              notifications={notifications}
-              onLogin={handleLogin}
-              onRegister={handleRegister}
-              onLogout={handleLogout}
-              onSubmitDeposit={handleSubmitDeposit}
-              onSubmitWithdrawal={handleSubmitWithdrawal}
-              onPurchaseVip={handlePurchaseVip}
-              onTapTask={handleTapTask}
-              onReadNotification={handleReadNotification}
-              onClearNotifications={handleClearNotifications}
-            />
-          </section>
-        </main>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setViewAdminPanel(false)}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
+                !viewAdminPanel
+                  ? 'bg-white text-slate-900 font-extrabold'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
+            >
+              Client App View
+            </button>
+            <button
+              onClick={() => setViewAdminPanel(true)}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
+                viewAdminPanel
+                  ? 'bg-white text-slate-900 font-extrabold'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
+            >
+              Admin Control view
+            </button>
+            
+            <button
+              id="workspace-sync-btn"
+              onClick={syncWorkspace}
+              disabled={isSyncing}
+              className="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+              <span>{isSyncing ? 'Syncing...' : 'Sync'}</span>
+            </button>
+          </div>
+        </header>
       )}
 
-      {/* Quick Instructional Bottom Bar */}
-      <footer className="bg-white border-t border-slate-200 px-6 py-3.5 text-[11px] text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-slate-600 shrink-0" />
-          {isAdmin ? (
-            <span>You are logged in as <strong>Administrator</strong>. You have full side-by-side access to user state, ledger auditing, and deposit/withdrawal clearances.</span>
-          ) : (
-            <span>To access administrative ledger controls and verify user actions, log in with the administrator phone number <strong>0924643520</strong>.</span>
-          )}
-        </div>
-        <span className="text-slate-400 font-mono">EMPTETY Ledger Security v1.1.0</span>
-      </footer>
+      {/* Main Content Viewports */}
+      {isAdmin && viewAdminPanel ? (
+        <main className="flex-1 flex flex-col overflow-hidden">
+          <AdminPanel
+            stats={adminStats}
+            users={adminUsers}
+            wallets={adminWallets}
+            transactions={adminTransactions}
+            deposits={adminDeposits}
+            withdrawals={adminWithdrawals}
+            auditLogs={adminAuditLogs}
+            onApproveDeposit={handleApproveDeposit}
+            onRejectDeposit={handleRejectDeposit}
+            onApproveWithdrawal={handleApproveWithdrawal}
+            onRejectWithdrawal={handleRejectWithdrawal}
+            onAdjustBalance={handleAdjustBalance}
+            onToggleUserStatus={handleToggleUserStatus}
+          />
+        </main>
+      ) : (
+        <main className="flex-1 flex flex-col items-center justify-center bg-[#F9FAFB] md:py-8 w-full px-0 sm:px-4">
+          <MobileApp
+            user={user}
+            wallet={wallet}
+            tasks={tasks}
+            referrals={referrals}
+            transactions={userTransactions}
+            deposits={userDeposits}
+            withdrawals={userWithdrawals}
+            notifications={notifications}
+            onLogin={handleLogin}
+            onRegister={handleRegister}
+            onLogout={handleLogout}
+            onSubmitDeposit={handleSubmitDeposit}
+            onSubmitWithdrawal={handleSubmitWithdrawal}
+            onPurchaseVip={handlePurchaseVip}
+            onTapTask={handleTapTask}
+            onReadNotification={handleReadNotification}
+            onClearNotifications={handleClearNotifications}
+          />
+        </main>
+      )}
 
       {/* Receipt Proof slip popover */}
       {viewingDepositReceipt && (
